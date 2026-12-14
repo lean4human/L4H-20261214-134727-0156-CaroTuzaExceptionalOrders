@@ -12,19 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "6a1c3f35ef55acb726c04b0cb5ecfb5368188bb43c26d8dfd39641d6300be423",
-      "source": {
-        "revision": "f7a849779eb528cc87728264ac6e22295cf79c63",
-        "path": "README.md",
-        "sha256": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b",
-        "authors": [
-          "Yair Caro",
-          "Zsolt Tuza"
-        ],
-        "locator": "Section 6, item 1, p. 11, the request for the largest or all exceptional orders",
-        "prior_credit": "Caro and Tuza prove eventual equality in Corollary 10. The fixed Trureturing Lean archive certifies that order 49 is exceptional for eight parts and refutes the two universal equality claims."
-      },
       "reading": {
         "en": {
           "statement": "Fix an integer $r\\ge 2$. For each integer $n\\ge\\binom{r+1}{2}$, let\n\n$$\nf(n,r+1)=\\max_{1\\le a_1<\\cdots<a_r,\\;\\sum_i a_i=n}\n  \\left(\\binom n2-\\sum_{i=1}^r\\binom{a_i}{2}\\right),\n$$\n\nwhere the part sizes are integers. A simple path in a finite undirected simple graph $G$ is degree-monotone if its vertex degrees in $G$, read in path order, are nondecreasing or nonincreasing. Call $n$ exceptional for $r$ if there is such a graph on $n$ vertices with a partition into $r$ nonempty independent parts, at least one missing edge between different parts, more than $f(n,r+1)$ edges, and at most $r$ vertices on every degree-monotone path.\n\nDetermine all exceptional orders for each $r$ and the greatest exceptional order whenever the set is nonempty. Establish the following finite arithmetic classification.\n\nWrite $D=\\binom{r+1}{2}$ and $n=D+rq+s$ with $q\\ge 0$ and $0\\le s<r$. For $i=0,\\ldots,r-1$, set $b_i=i+1+\\mathbf 1_{i\\ge r-s}$ and let $B=\\sum_i b_i^2$. If $q\\ge 2B+r+1$, the classification excludes $n$. Otherwise, consider the following finite data for this residue.\n\n- Choose integers $-B\\le d_i\\le B$ with $\\sum_i d_i=D+s$. Choose $0\\le k\\le B$ named labels, indexed by $0,\\ldots,k-1$, and assign each to a part $i$. Let $p_i$ count the labels assigned to part $i$.\n- Choose a nonempty set $F$ of unordered pairs of distinct named labels in different parts. Require $\\sum_i d_i^2+2|F|<B$ and $q+d_i\\ge\\max(1,p_i)$ for every $i$.\n- Use the named labels and one additional symbol for each part as a word alphabet. A named label in part $i$ has weight $d_i$ plus the number of pairs of $F$ containing it. The additional symbol for part $i$ has weight $d_i$.\n\nFor these data, a word of length $r+1$ is forbidden exactly when its named labels are pairwise distinct, consecutive letters belong to different parts and are never paired in $F$, the weights are nonincreasing, and for each part $i$ its additional symbol occurs at most $q+d_i-p_i$ times.\n\nThe order $n$ is exceptional if and only if at least one choice of the finite data meets the conditions and has no forbidden word. The greatest exceptional order is the maximum of the orders selected by the classification, with an empty output when it selects none.",
@@ -36,7 +23,44 @@
           "title": "多部图度单调路径的例外阶数",
           "value": "书面推导给出有限算术判据，确定每个固定部数的全部例外阶数，并在集合非空时给出最大值。Lean 目标以命题陈述这一分类。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "包括三角阶数 n=D、余数零和最大余数、商为零。排除界使用含等号的 q≥2B+r+1，严格边数优势要求预算小于 B。小于 D 的自然数阶数在双向断言两侧同为假。选集为空输出 none。",
+        "correspondence": {
+          "conclusion": "对每个固定 r 完整判定所有例外阶数，有限集合非空时给出其最大值，否则输出空值。",
+          "correspondence": "最优部可以写成公共商加基准偏移。抵消公共商得到平方预算，缺边端点的具名表示与逐部剩余容量给出图与数据之间的往返构造。禁字对应恰有 r+1 个顶点的度单调路径。大商时两个等大部产生这样的路径，故有限筛选覆盖全部例外。",
+          "definitions": "互异正部完全图边数的最大值作为基准。候选图按 r 个非空独立部划分且缺至少一条跨部边。度单调用原图的弱序，路径长度按顶点数。有限表示使用整数偏移、缺边端点和附加符号。",
+          "hypotheses": "量化 r≥2 和 n≥(r+1) choose 2。要求图的边数严格超越基准且每条度单调简单路径至多含 r 个顶点。划分恰有 r 个非空独立部，图可以非连通，色数可以小于 r。",
+          "reviewer": "site-review-xlJJQTxjYYgo6ueOgw3tFAfN4dELU044afNCFtPKmkI",
+          "scope": "核对冻结 README 和 Target、登记正文、修正请求、固定论文及 Trureturing 实例。末分句的分类为本题范围。数学核对采用书面论证和静态 Lean 语义。",
+          "source_statement": "Caro 与 Tuza 的 arXiv:2612.16388v1 第 11 页第 6 节第 1 项末分句，求每个部数下能严格超越互异部基准的非完全多部图的最大或全部阶数。冻结 README 第 5–24 行给出定义和具体分类，第 28 行定位。https://arxiv.org/pdf/2612.16388v1#page=11"
+        },
+        "dependencies": "冻结 Target 导入 Mathlib。数学论证用商余除法、完全多部图边数与度数公式、平方和极小化、有限重标号、路径反向及有限自然数集的最大元。固定 Trureturing 声明提供实例，论文推论 10 提供最终相等的来源背景。",
+        "domains": "正整数部数 r≥2，整数阶数 n≥D，有限无向简单图。Lean 按自然数表示 r、n、商和余数，按整数表示偏移和权重。对固定 r 的余数、商、标记、缺边表及候选字都有有限范围。",
+        "evidence": {
+          "audit_sha256": "56d6a81d00b8ec9c8ee0fbebc1578e29052dd8d11ece42435ac5ef2938a697b3",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5c9baa3ce9b8fd6777921c71134fdd107a0edb51d65070e1aa697cc91f76c6d4"
+        },
+        "nonvacuity": "二部情形例外集为空。八部 49 阶的删匹配图有 1024 边，基准为 1021，且最长的度单调简单路径至多有八个顶点，给出非空情形。",
+        "preparer": "site-publication-f7a849779eb528cc87728264ac6e22295cf79c63",
+        "reviewer": "site-review-xlJJQTxjYYgo6ueOgw3tFAfN4dELU044afNCFtPKmkI",
+        "source_sha256": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b",
+        "target_digest": "6a1c3f35ef55acb726c04b0cb5ecfb5368188bb43c26d8dfd39641d6300be423"
+      },
+      "source": {
+        "authors": [
+          "Yair Caro",
+          "Zsolt Tuza"
+        ],
+        "locator": "Section 6, item 1, p. 11, the request for the largest or all exceptional orders",
+        "path": "README.md",
+        "prior_credit": "Caro and Tuza prove eventual equality in Corollary 10. The fixed Trureturing Lean archive certifies that order 49 is exceptional for eight parts and refutes the two universal equality claims.",
+        "revision": "f7a849779eb528cc87728264ac6e22295cf79c63",
+        "sha256": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b"
+      },
+      "state": "ready",
+      "target_digest": "6a1c3f35ef55acb726c04b0cb5ecfb5368188bb43c26d8dfd39641d6300be423"
     }
   }
 }

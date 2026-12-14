@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "r=2、n=D 都在原参数域。r=0 或 1 时外层蕴含的前件为假。",
+      "clause": "parameter-domain",
+      "conclusion": "所有原题参数均被覆盖。小于 D 的阶数在 Lean 的成员断言两侧同为假。",
+      "definitions": "D 取 (r+1) choose 2。README 的整数下界保证 r、n 都能用自然数表示。",
+      "dependencies": "使用自然数二项式系数、ctOrders 和 ctExceptional。",
+      "hypotheses": "ctExceptional 第 13 行内置 n ≥ D。ctOrders 第 74 行仅生成 D+r*q+s，因此所有生成阶数也满足该下界。",
+      "nonvacuity": "r=2、n=3 是一个合法参数对。一般 r 的 n=D 有部大小 1 到 r 的基准实例。",
+      "quantifiers": "对每个自然数 r，只在 r ≥ 2 时要求结论。结论的第一项对每个自然数 n 成立，最大值分支也针对同一固定 r。",
+      "scope_and_credit": "README 第 32 行首句和 Target 第 80–86 行逐字对应。论文第 2 页及第 4 页命题 4 给出参数范围。 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=4",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "部可仅含一个顶点。若所有跨部对都相邻，该划分无法满足缺边条件。划分条件允许色数小于 r。",
+      "clause": "graph-witness",
+      "conclusion": "见证恰为题面意义下非完全的 r 部图。完全 r 部图的任意 r 个非空独立部划分只能重排其原部，因为不同原部之间全相邻。",
+      "definitions": "SimpleGraph (Fin n) 表示带标签的 n 顶点无向无环简单图。有限图可重标号至 Fin n。部是 part 的纤维，满射给出恰好 r 个非空部。",
+      "dependencies": "使用 Mathlib 的 SimpleGraph、Fin、满射和有限图的重标号。ctPathBound 与边数条件在其余条款核对。",
+      "hypotheses": "邻接顶点的部号必须不同，另要求至少一个部号不同而不邻接的顶点对。邻接判定可经典选取，图域也允许非连通图。",
+      "nonvacuity": "固定 Trureturing 实例的八个部均非空，并从完全八部图删去十二条跨部边。",
+      "quantifiers": "存在图 G、其邻接的可判定实例和划分函数 part。独立性检查所有邻接顶点对，缺边条件存在量化一个跨部顶点对。",
+      "scope_and_credit": "README 第 12 行后句和 Target 第 12–19 行逐字命中，其中阈值和边数还由参数、基准条款核对。论文第 10 页注记 12 与第 11 页第 6 节第 1 项提供完全部图约定和所问图类。 https://arxiv.org/pdf/2612.16388v1#page=10 https://arxiv.org/pdf/2612.16388v1#page=11",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "相等度数允许。平凡路径的支撑含一个顶点。较长路径可取连续的 r+1 个顶点保留简单性和单调性。",
+      "clause": "path-bound",
+      "conclusion": "support.length ≤ r 限制的是原图中每条度单调简单路径的顶点数。",
+      "definitions": "IsPath 给出顶点无重复的简单路径。support 按路径顺序列出顶点并包含两个端点。List.IsChain 比较相邻项，次数比较使用 G.degree。",
+      "dependencies": "使用 SimpleGraph.Walk、IsPath、support、List.IsChain 和原图度数。",
+      "hypotheses": "相邻度数使用 ≤ 或反向的 ≤。由传递性，相邻项弱单调等价于整列弱单调。",
+      "nonvacuity": "固定 49 阶实例有八个不同度层，相邻顶点的度数不同，单调路径至多访问八个度层。",
+      "quantifiers": "任取两个端点和连接它们的 walk。对每条 IsPath 且满足任一弱单调方向的 walk 约束其支撑列表长度。",
+      "scope_and_credit": "README 第 12 行的路径定义和 Target 第 5–10 行逐字命中。论文第 2 页定义度单调和路径阶数，并把度单调路径的定义归于 Caro、Lauri 与 Zarb。 https://arxiv.org/pdf/2612.16388v1#page=2",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "n=D 时唯一候选为 1 到 r。相等边数不满足严格超越。",
+      "clause": "distinct-part-benchmark",
+      "conclusion": "严格大于每个候选的边数等价于严格大于候选最大值 f(n,r+1)。自然数减法在合法列表上等于通常的非负差。",
+      "definitions": "每个列表表示完全 r 部图的升序部大小。n choose 2 减去各部内部的二元组数给出跨部边数，内部组数不超过总数。",
+      "dependencies": "使用 List.Pairwise、列表长度与和、Nat.choose 以及 G.edgeFinset.card。基准最优部大小在下一条给出。",
+      "hypotheses": "当 n ≥ D 时，合法列表有限且非空。取 1 到 r 作基础并把全部余量加到最后一项就是一个候选。",
+      "nonvacuity": "r=8、n=49 时，部大小 2、3、4、6、7、8、9、10 达到基准 1021。",
+      "quantifiers": "对每个自然数列表检查蕴含式。合法列表长 r、总和 n、严格递增且每项至少一，逐一覆盖最大值的所有候选。",
+      "scope_and_credit": "README 第 5–12 行从参数到整数部大小的片段和 Target 第 20–22 行逐字命中。论文第 3 页定义 Qr(n) 和 f(n,r+1)，第 4 页命题 4 给出精确式。 https://arxiv.org/pdf/2612.16388v1#page=3 https://arxiv.org/pdf/2612.16388v1#page=4",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "s=0 时无项加一。s=r−1 时仅首项不加一。q=0 时基准部大小仍全为正且互异。",
+      "clause": "residue-and-budget",
+      "conclusion": "极小值处的 x_i 只能是先 r−s 个 q，再 s 个 q+1。所以 q+b_i 达到 f(n,r+1)，且 b_i 的和为 D+s。B 是抽去公共平移后基准部大小的平方和。",
+      "definitions": "ctBaseSize 把末尾 s 项各加一，ctSquareBudget 对所得 b_i 取平方和。Finset.range r 和重建式 D+r*q+s 见 Target 第 72–74 行。",
+      "dependencies": "使用整数除法的商余唯一性和固定总和时最小化平方和等价于最大化跨部边数。",
+      "hypotheses": "将任一合法升序部大小 a_i 减去 i+1，所得 x_i 为非负非降整数，和为 rq+s。若最大最小值相差至少二，把最后一个最小项加一、首个最大项减一，仍合法且严格降低原部大小平方和。 这两处的原部大小差至少三，改动使平方和减少二倍的部大小差减二。",
+      "nonvacuity": "r=8、n=49 给出 q=1、s=5、B=269，重建式返回 49。",
+      "quantifiers": "每个 r ≥ 2、n ≥ D 唯一确定商 q ≥ 0 和余数 0 ≤ s < r。基准部的下标 i 取 Fin r。",
+      "scope_and_credit": "README 第 16 行开头至 B 的定义和 Target 第 24–28 行逐字命中。论文命题 4 的最优部是删去一项的连续整数列，移到本题的商余坐标即为 q+b_i。 https://arxiv.org/pdf/2612.16388v1#page=4",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "k=0 或 1 无法给出合法非空 F。允许标记没有缺边，这类标记在构造中仍对应具体顶点。",
+      "clause": "finite-data",
+      "conclusion": "设 a_i=q+d_i。图边数为 (n²−Σ a_i²)/2−|F|。以 q+b_i 给出基准，因两组偏移和相同，展开并消去 q 项后，严格超越等价于 Σ d_i²+2|F|<B。正向编号全部缺边端点，得到 |d_i|≤B 和 k≤2|F|<B。反向以 a_i 个顶点建每一部，在部内嵌入 p_i 个不同标记，置齐跨部边后删 F，即得所需边数与缺边。",
+      "definitions": "Fin (B+1) 给 0 ≤ k ≤ B，Fin (2*B+1) 的值减 B 一一编码整数偏移。缺边以端点升序的 Finset 对表示，每个无序对恰计一次。natAbs 的平方等于整数平方。",
+      "dependencies": "使用最优基准的平方和、固定总和的边数恒等式、Finset 基数及 ctPrototypeFits、ctWordFits。",
+      "hypotheses": "offset 的和为 D+s，F 非空，由不同部的不同标记组成。ctPrototypeFits 在第 30–33 行要求 q+d_i ≥ max(1,p_i)，同时保障部非空且有足够的标记位置。",
+      "nonvacuity": "49 阶例中 k=24、|F|=12，平方和为 239 且 239+24=263<269。末三部的标记数和部大小分别同为 7、8、9。",
+      "quantifiers": "对每个固定 r、s、q 存在 k、每部一个数字、每个标记的部号和一组缺边。对每个部检查容量，对每个候选字检查不能成为禁字。",
+      "scope_and_credit": "README 第 18–19 行与 Target 第 57–68 行逐字命中。有限数据的定义及其双向实现见本题随附书面推导。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "无缺边的标记和同部附加符号权重相同。偏移的比较在整数中进行，允许负偏移。",
+      "clause": "letter-weights",
+      "conclusion": "对应顶点的原图度数恰为 n−q 减字母权重，因为完全跨部时的度数为 n−(q+d_i)，再减去该顶点关联的缺边数。",
+      "definitions": "Sum.inl i 是部 i 的附加符号，Sum.inr v 是标记 v。过滤缺边表中任一端等于 v 的对并取基数，得到该标记的缺边数。两个标记间的缺边查两个次序。",
+      "dependencies": "使用 ctAccepts 对 F 的规范化约束，以及完全跨部的度数公式。",
+      "hypotheses": "由 F 的规范化表示与跨部条件，每条缺边至多给某顶点的缺边数贡献一次。未标记的顶点不在 F 的端点中。",
+      "nonvacuity": "49 阶实例中被删除的边组成匹配，每个受影响的顶点权重在本部偏移上加一。",
+      "quantifiers": "固定一组整数偏移、标记部号和 F 后，对每个字母定义部号、权重，并对相邻的字母对查询缺边。",
+      "scope_and_credit": "README 第 20 行和 Target 第 35–45 行逐字命中。附加符号及整数权重来自本题书面分类构造。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "同权重的相邻字母可构成度数相等的一步。若某部所有顶点都有标记，该部附加符号一次也不能出现。",
+      "clause": "forbidden-words",
+      "conclusion": "若有过长的度单调简单路径，取连续 r+1 个顶点，必要时反向，再把未标记顶点替换为其部符号，便得禁字。反之将各部附加符号的每次出现注入该部不同的未标记顶点，保留具名顶点。所得顶点互异，相邻有边，度数不降，给出 r+1 顶点的简单路径。",
+      "definitions": "j.castSucc 与 j.succ 依次访问相邻位置。部号不同且 available 成立使相邻顶点有边。penalty b ≤ penalty a 对应原图度数不降。末式把 p_i 与附加符号次数相加再与 q+d_i 比较。",
+      "dependencies": "使用字母权重与度数的对应、路径反向和切片，以及有限集合上的单射选点。",
+      "hypotheses": "标记最多出现一次。每个部的附加符号可重复，次数至多为该部未标记顶点数。容量按部独立计算。",
+      "nonvacuity": "给定两个未标记顶点充足且偏移相同的部，可以交替写出恒权重禁字。49 阶实例的可用字母中，跨部相邻只能具有不同权重，八个权重不能形成长度九的非增合法字。",
+      "quantifiers": "候选字有 r+1 个位置。检查每个标记任意两次出现的位置、每个相邻位置对以及每个部内附加符号的出现次数。ctAccepts 对全部候选字断言其不符合禁字条件。",
+      "scope_and_credit": "README 第 22 行和 Target 第 46–55 行逐字命中。禁字的全称排除在 Target 第 67–68 行，图路径的原定义对应论文第 2 页。 https://arxiv.org/pdf/2612.16388v1#page=2",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "q=2B+r+1 已排除，证明在等号处仍有每部至少 r+1 个未标记顶点。q=2B+r 若合格则仍在枚举内。",
+      "clause": "quotient-cutoff",
+      "conclusion": "若 q≥2B+r+1，任一合格数据的每部未标记数 q+d_i−p_i≥q−2B≥r+1。两个等大部的未标记顶点之间跨部边齐全，且这些顶点度数相等。交替取 r+1 个不同顶点形成度单调路径，故阈值及以上的阶数不可能例外。",
+      "definitions": "ctOrders 对各余数的结果取有限并集，每个余数内把保留的商映射到 D+r*q+s。",
+      "dependencies": "使用偏移下界、p_i≤k≤B、边数的严格比较、禁字或图路径条件及商余唯一性。",
+      "hypotheses": "若图严格超越基准，其划分必有两个相同大小的部。否则把各部大小排序就得到一个合法基准候选，图的边数至多等于补齐跨部边后的候选边数。等大部也有相同偏移。",
+      "nonvacuity": "每个余数均会检验 q=0。49 阶实例的 q=1 落在其余数的实际范围。",
+      "quantifiers": "每个固定 r 和余数 s，Finset.range 只取 q<2B+r+1，再按 ctAccepts 筛选。",
+      "scope_and_credit": "README 第 16 行的排除句和 Target 第 70–74 行逐字命中。本题截断由等大部构造推出。Caro 与 Tuza 的推论 10 给出原图极值最终相等的论文阈值。 https://arxiv.org/pdf/2612.16388v1#page=10",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "单元素结果的最大值是唯一元素。空集使用 none，避免把自然数的空集上确界当作例外阶数。",
+      "clause": "classification-and-maximum",
+      "conclusion": "n∈ctOrders r 当且仅当 n 例外。非空有限集合的 sup id 是成员且不小于任何成员，因此 some m 满足 IsGreatest。空集时 none 分支断言全称地没有例外。",
+      "definitions": "ctOrders 是逐余数筛选结果的并集。ctLargest 在有限集非空时用自然数上的 Finset.sup id 取最大元并包装为 some，否则取 none。",
+      "dependencies": "使用提取和重建的双向论证、显式商界、有限自然数集最大元以及 IsGreatest。",
+      "hypotheses": "正向由例外图提取合格数据，路径上界排除禁字，等大部论证保证商在枚举内。反向从所选数据建图，缺边、严格超越和路径上界分别由缺边表、预算和禁字对应保证。",
+      "nonvacuity": "r=2 的例外集为空。奇数阶的互异部基准已达二部上界。偶数阶平衡二部图只比基准多一边且题面要求缺边。r=8 的集合含 49，因有限而有最大值。",
+      "quantifiers": "对每个 r≥2 与每个 n 要求双向成员关系，再对每个固定 r 要求最大值分支正确。",
+      "scope_and_credit": "README 第 24 行和 Target 第 76–86 行逐字命中。全部阶数及逐 r 的最大值实现第 6 节第 1 项末分句，空集分支由冻结题面明定。 https://arxiv.org/pdf/2612.16388v1#page=4 https://arxiv.org/pdf/2612.16388v1#page=11",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "5c9baa3ce9b8fd6777921c71134fdd107a0edb51d65070e1aa697cc91f76c6d4",
+  "repository": "lean4human/L4H-20261214-134727-0156-CaroTuzaExceptionalOrders",
+  "reviewer_operation": "site-review-xlJJQTxjYYgo6ueOgw3tFAfN4dELU044afNCFtPKmkI",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "永久题号 L4H-20261214-134727-0156-CaroTuzaExceptionalOrders，审阅修订 1，冻结提交 f7a849779eb528cc87728264ac6e22295cf79c63。README 第 1、5–24、28、32 行的标题、陈述、来源和假设与修正请求及登记正文逐字一致。中英登记中的相应文字与修正请求一致，引用及作者记录也一致。登记为翻译补充图论主题，管理预览把引用投影为 citation、locator、url，出处的 origin 和中文定位仍保存在登记正文。冻结 README 的 SHA-256 是 b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b。冻结 Target 的 UTF-8 含末尾换行，与登记和修正请求解码后的文本逐字节一致，SHA-256 为 6a1c3f35ef55acb726c04b0cb5ecfb5368188bb43c26d8dfd39641d6300be423。修正请求 SHA-256 为 1a25084cc9e26fc6d31eaab57c2deab22e3908e8fb4e69f62f64bb6e2e86301f。与声明改名前一版的请求相比，唯一变动是顶层定义名由 CaroTuzaExceptionalOrders 改为 wishpool_target_prop。各条摘录和片段均在两份对应冻结文件中连续逐字命中。\n\n核验的固定 Caro–Tuza PDF 为 arXiv:2612.16388v1，2026 年 12 月 10 日，SHA-256 cadcf75950c9f7aef8bec17b3ad15a4e35be031a878023d264aecda445c729b5。第 11 页第 6 节第 1 项末分句合并 PDF 换行后为 “or to find the largest (or all) n for which non-complete r-partite constructions can beat f(n, r + 1).” 同一句前半问从 n≥(r+1) choose 2 起是否恒有 g(n,r+1)=f(n,r+1)。冻结目标选择末分句，将原文的两种输出需求落实为完整成员判据与逐 r 的可选最大值。第 2 页给出原图度数、两种弱单调方向和按顶点数计的 mp(G)，第 3 页经 Qr(n) 定义 f，第 4 页命题 4 给出其精确式，第 10 页注记 12 给出完全 r 部极值图的语境。参照这些定义，把 non-complete 解释为有 r 个非空独立部且缺至少一条跨部边。 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=3 https://arxiv.org/pdf/2612.16388v1#page=4 https://arxiv.org/pdf/2612.16388v1#page=10 https://arxiv.org/pdf/2612.16388v1#page=11\n\n论文首页作者为 Yair Caro 和 Zsolt Tuza，与 README、登记 authors 和首条引用的 origin.proposers 一致。Caro 与 Tuza 的推论 10 给出最终相等及显式门槛。论文引用 Caro、Lauri 与 Zarb 的度单调路径定义和相关边数界。其早期论文第 16 页第 5 节问连通图背景下的全称相等，函数记号与 2026 年文中的角色相反，所核段落未提出本题的逐 r 例外阶数分类。冻结登记的第二条引用对应推论 10。 https://arxiv.org/pdf/2612.16388v1#page=1 https://arxiv.org/pdf/2612.16388v1#page=2 https://arxiv.org/pdf/2612.16388v1#page=10 https://arxiv.org/pdf/1405.1812v1#page=16\n\n冻结登记第三条引用的 Trureturing 提交是 27dcfdaed99ed217bed4503a649deb9497d0148b。本地固定 Lean 文本第 40–60 行列出八部及删除的匹配，第 67–110 行给出度数、边数和路径上界，第 204–225 行核定基准 1021，第 227–242 行以边数 1024 反驳两项全称相等。由该具体图可得 r=8 的 49 阶例外。固定档案把最大值与完整分类列在该结果范围之外。本题所附书面推导给出有限分类的双向证明，冻结 Lean 记录待核验的分类命题。本次依据固定版本及随附材料做来源和静态语义审计。 https://github.com/the-omega-institute/trureturing/blob/27dcfdaed99ed217bed4503a649deb9497d0148b/D5/S3/Combinatorics/Graph/DegreeMonotone/CaroDegreeMonotoneExtremalRefutation.lean#L204-L242\n\n实际接受格式依据 Daugherty 6.2 的同批本地记录核对。request.json 提供请求结构，response.json 返回 HTTP 200，after.json 记录 submitted，disclosure.json 记录 accepted。采用同层字段、双语纯文字 reading、逐字 proposal 片段，以及按 ID 一一对应的 audit 条款。接受记录属于该格式样例，本题评审坐标的状态为 awaiting_review。",
+  "source_digest": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b",
+  "target_id": "proposition"
+}
