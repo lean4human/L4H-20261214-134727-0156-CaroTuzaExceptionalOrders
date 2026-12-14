@@ -1,0 +1,130 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Integers $r\\ge 2$ and $n\\ge\\binom{r+1}{2}$.",
+      "id": "parameter-domain",
+      "lean_fragment": "/-- The finite arithmetic classification returns every exceptional order and its optional maximum. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 2 ≤ r →\n    (∀ n : ℕ, n ∈ ctOrders r ↔ ctExceptional r n) ∧\n    (match ctLargest r with\n     | none => ∀ n : ℕ, ¬ ctExceptional r n\n     | some m => IsGreatest {n : ℕ | ctExceptional r n} m)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Call $n$ exceptional for $r$ if there is such a graph on $n$ vertices with a partition into $r$ nonempty independent parts, at least one missing edge between different parts, more than $f(n,r+1)$ edges, and at most $r$ vertices on every degree-monotone path.",
+      "id": "graph-witness",
+      "lean_fragment": "private def ctExceptional (r n : ℕ) : Prop :=\n  (r + 1).choose 2 ≤ n ∧\n    ∃ (G : SimpleGraph (Fin n)) (d : DecidableRel G.Adj) (part : Fin n → Fin r),\n      letI := d\n      Function.Surjective part ∧\n      (∀ ⦃u v⦄, G.Adj u v → part u ≠ part v) ∧\n      (∃ u v, part u ≠ part v ∧ ¬ G.Adj u v) ∧\n      ctPathBound G r ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A simple path in a finite undirected simple graph $G$ is degree-monotone if its vertex degrees in $G$, read in path order, are nondecreasing or nonincreasing.",
+      "id": "path-bound",
+      "lean_fragment": "private def ctPathBound {n : ℕ} (G : SimpleGraph (Fin n))\n    [DecidableRel G.Adj] (r : ℕ) : Prop :=\n  ∀ (u v : Fin n) (p : G.Walk u v), p.IsPath →\n    ((p.support.IsChain fun a b => G.degree a ≤ G.degree b) ∨\n      (p.support.IsChain fun a b => G.degree b ≤ G.degree a)) →\n    p.support.length ≤ r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Fix an integer $r\\ge 2$. For each integer $n\\ge\\binom{r+1}{2}$, let\n\n$$\nf(n,r+1)=\\max_{1\\le a_1<\\cdots<a_r,\\;\\sum_i a_i=n}\n  \\left(\\binom n2-\\sum_{i=1}^r\\binom{a_i}{2}\\right),\n$$\n\nwhere the part sizes are integers.",
+      "id": "distinct-part-benchmark",
+      "lean_fragment": "      ∀ a : List ℕ,\n        (a.length = r ∧ a.sum = n ∧ a.Pairwise (· < ·) ∧ ∀ x ∈ a, 1 ≤ x) →\n        n.choose 2 - (a.map fun x => x.choose 2).sum < G.edgeFinset.card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $D=\\binom{r+1}{2}$ and $n=D+rq+s$ with $q\\ge 0$ and $0\\le s<r$. For $i=0,\\ldots,r-1$, set $b_i=i+1+\\mathbf 1_{i\\ge r-s}$ and let $B=\\sum_i b_i^2$.",
+      "id": "residue-and-budget",
+      "lean_fragment": "private def ctBaseSize {r : ℕ} (s : ℕ) (i : Fin r) : ℕ :=\n  i.val + 1 + if r - s ≤ i.val then 1 else 0\n\nprivate def ctSquareBudget (r s : ℕ) : ℕ :=\n  ∑ i : Fin r, ctBaseSize s i ^ 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- Choose integers $-B\\le d_i\\le B$ with $\\sum_i d_i=D+s$. Choose $0\\le k\\le B$ named labels, indexed by $0,\\ldots,k-1$, and assign each to a part $i$. Let $p_i$ count the labels assigned to part $i$.\n- Choose a nonempty set $F$ of unordered pairs of distinct named labels in different parts. Require $\\sum_i d_i^2+2|F|<B$ and $q+d_i\\ge\\max(1,p_i)$ for every $i$.",
+      "id": "finite-data",
+      "lean_fragment": "private def ctAccepts (r s q : ℕ) : Prop :=\n  let B := ctSquareBudget r s\n  ∃ (k : Fin (B + 1)) (digits : Fin r → Fin (2 * B + 1))\n    (part : Fin k.val → Fin r) (missing : Finset (Fin k.val × Fin k.val)),\n    let offset := fun i => ((digits i).val : ℤ) - (B : ℤ)\n    (∑ i : Fin r, offset i) = (((r + 1).choose 2 + s : ℕ) : ℤ) ∧\n    missing.Nonempty ∧\n    (∀ e ∈ missing, e.1 < e.2 ∧ part e.1 ≠ part e.2) ∧\n    (∑ i : Fin r, (offset i).natAbs ^ 2) + 2 * missing.card < B ∧\n    ctPrototypeFits q offset part ∧\n    ∀ word : Fin (r + 1) → Sum (Fin r) (Fin k.val),\n      ¬ ctWordFits q offset part missing word",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "- Use the named labels and one additional symbol for each part as a word alphabet. A named label in part $i$ has weight $d_i$ plus the number of pairs of $F$ containing it. The additional symbol for part $i$ has weight $d_i$.",
+      "id": "letter-weights",
+      "lean_fragment": "private def ctWordFits {r k : ℕ} (q : ℕ) (offset : Fin r → ℤ)\n    (part : Fin k → Fin r) (missing : Finset (Fin k × Fin k))\n    (word : Fin (r + 1) → Sum (Fin r) (Fin k)) : Prop :=\n  let color := Sum.elim (id : Fin r → Fin r) part\n  let penalty := fun letter : Sum (Fin r) (Fin k) =>\n    offset (color letter) + Sum.elim (fun _ => (0 : ℤ)) (fun v =>\n      ((missing.filter fun e => e.1 = v ∨ e.2 = v).card : ℤ)) letter\n  let available := fun a b : Sum (Fin r) (Fin k) =>\n    match a, b with\n    | Sum.inr u, Sum.inr v => (u, v) ∉ missing ∧ (v, u) ∉ missing\n    | _, _ => True",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For these data, a word of length $r+1$ is forbidden exactly when its named labels are pairwise distinct, consecutive letters belong to different parts and are never paired in $F$, the weights are nonincreasing, and for each part $i$ its additional symbol occurs at most $q+d_i-p_i$ times.",
+      "id": "forbidden-words",
+      "lean_fragment": "  (∀ (j l : Fin (r + 1)) (v : Fin k),\n    word j = Sum.inr v → word l = Sum.inr v → j = l) ∧\n  (∀ j : Fin r,\n    let a := word j.castSucc\n    let b := word j.succ\n    color a ≠ color b ∧ available a b ∧ penalty b ≤ penalty a) ∧\n  ∀ i : Fin r,\n    (((Finset.univ.filter fun v => part v = i).card +\n      (Finset.univ.filter fun j => word j = Sum.inl i).card : ℕ) : ℤ)\n      ≤ (q : ℤ) + offset i",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $q\\ge 2B+r+1$, the classification excludes $n$.",
+      "id": "quotient-cutoff",
+      "lean_fragment": "private noncomputable def ctOrders (r : ℕ) : Finset ℕ := by\n  classical\n  exact (Finset.range r).biUnion fun s =>\n    (((Finset.range (2 * ctSquareBudget r s + r + 1)).filter\n      (fun q => ctAccepts r s q)).image fun q => (r + 1).choose 2 + r * q + s)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The order $n$ is exceptional if and only if at least one choice of the finite data meets the conditions and has no forbidden word. The greatest exceptional order is the maximum of the orders selected by the classification, with an empty output when it selects none.",
+      "id": "classification-and-maximum",
+      "lean_fragment": "private noncomputable def ctLargest (r : ℕ) : Option ℕ := by\n  classical\n  exact if (ctOrders r).Nonempty then some ((ctOrders r).sup id) else none\n\n/-- The finite arithmetic classification returns every exceptional order and its optional maximum. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 2 ≤ r →\n    (∀ n : ℕ, n ∈ ctOrders r ↔ ctExceptional r n) ∧\n    (match ctLargest r with\n     | none => ∀ n : ℕ, ¬ ctExceptional r n\n     | some m => IsGreatest {n : ℕ | ctExceptional r n} m)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f7a849779eb528cc87728264ac6e22295cf79c63",
+  "reading": {
+    "en": {
+      "contribution": "The target states a finite arithmetic criterion for each fixed number of parts. Part sizes, missing edges and bounded words determine exactly which orders are exceptional. The selected finite set gives the greatest exceptional order when it is nonempty.",
+      "credit": "Yair Caro and Zsolt Tuza asked for the largest or all exceptional orders and proved eventual equality in Corollary 10. The fixed Trureturing archive supplies a graph of order 49 with eight parts and uses it to refute both universal equality claims.",
+      "motivation": "Complete multipartite graphs with distinct part sizes give a natural edge benchmark for avoiding long degree-monotone paths. Deleting cross-part edges can change the vertex degrees enough for a graph with more balanced parts to beat that benchmark at small orders.",
+      "statement": "Fix an integer $r\\ge 2$. For each integer $n\\ge\\binom{r+1}{2}$, let\n\n$$\nf(n,r+1)=\\max_{1\\le a_1<\\cdots<a_r,\\;\\sum_i a_i=n}\n  \\left(\\binom n2-\\sum_{i=1}^r\\binom{a_i}{2}\\right),\n$$\n\nwhere the part sizes are integers. A simple path in a finite undirected simple graph $G$ is degree-monotone if its vertex degrees in $G$, read in path order, are nondecreasing or nonincreasing. Call $n$ exceptional for $r$ if there is such a graph on $n$ vertices with a partition into $r$ nonempty independent parts, at least one missing edge between different parts, more than $f(n,r+1)$ edges, and at most $r$ vertices on every degree-monotone path.\n\nDetermine all exceptional orders for each $r$ and the greatest exceptional order whenever the set is nonempty. Establish the following finite arithmetic classification.\n\nWrite $D=\\binom{r+1}{2}$ and $n=D+rq+s$ with $q\\ge 0$ and $0\\le s<r$. For $i=0,\\ldots,r-1$, set $b_i=i+1+\\mathbf 1_{i\\ge r-s}$ and let $B=\\sum_i b_i^2$. If $q\\ge 2B+r+1$, the classification excludes $n$. Otherwise, consider the following finite data for this residue.\n\n- Choose integers $-B\\le d_i\\le B$ with $\\sum_i d_i=D+s$. Choose $0\\le k\\le B$ named labels, indexed by $0,\\ldots,k-1$, and assign each to a part $i$. Let $p_i$ count the labels assigned to part $i$.\n- Choose a nonempty set $F$ of unordered pairs of distinct named labels in different parts. Require $\\sum_i d_i^2+2|F|<B$ and $q+d_i\\ge\\max(1,p_i)$ for every $i$.\n- Use the named labels and one additional symbol for each part as a word alphabet. A named label in part $i$ has weight $d_i$ plus the number of pairs of $F$ containing it. The additional symbol for part $i$ has weight $d_i$.\n\nFor these data, a word of length $r+1$ is forbidden exactly when its named labels are pairwise distinct, consecutive letters belong to different parts and are never paired in $F$, the weights are nonincreasing, and for each part $i$ its additional symbol occurs at most $q+d_i-p_i$ times.\n\nThe order $n$ is exceptional if and only if at least one choice of the finite data meets the conditions and has no forbidden word. The greatest exceptional order is the maximum of the orders selected by the classification, with an empty output when it selects none.",
+      "title": "Exceptional orders for degree-monotone paths in multipartite graphs"
+    },
+    "zh": {
+      "contribution": "冻结目标对每个固定部数陈述一个有限算术判据，由部大小、跨部缺边和定长字准确判定全部例外阶数。判据选出的有限集合非空时给出最大阶数，空集时给出空值。",
+      "credit": "Yair Caro 与 Zsolt Tuza 提出了求最大或全部例外阶数的问题，并在推论 10 中证明两个极值函数最终相等。固定的 Trureturing 档案给出一个八部的四十九阶实例，并以它反驳两项全称相等断言。",
+      "motivation": "部大小互异的完全多部图，为避免长的度单调路径提供了一个边数基准。删除跨部边可以改变顶点度数，使部大小较均衡的图在较小阶数上超越这一基准。",
+      "statement": "固定整数 $r\\ge 2$。对每个整数 $n\\ge\\binom{r+1}{2}$，定义\n\n$$\nf(n,r+1)=\\max_{1\\le a_1<\\cdots<a_r,\\;\\sum_i a_i=n}\n  \\left(\\binom n2-\\sum_{i=1}^r\\binom{a_i}{2}\\right),\n$$\n\n其中部大小均为整数。在有限无向简单图 $G$ 中，若一条简单路径上的顶点按路径顺序在 $G$ 中的度数单调不降或单调不升，则称它为度单调路径。如果存在一个 $n$ 顶点图，可以划分成 $r$ 个非空独立部且至少缺一条跨部边，边数严格大于 $f(n,r+1)$，并且每条度单调路径至多有 $r$ 个顶点，就称 $n$ 是 $r$ 的例外阶数。\n\n求每个 $r$ 的全部例外阶数，并在集合非空时求其最大值。证明以下有限算术分类。\n\n令 $D=\\binom{r+1}{2}$，写 $n=D+rq+s$，其中 $q\\ge 0$、$0\\le s<r$。对 $i=0,\\ldots,r-1$，令 $b_i=i+1+\\mathbf 1_{i\\ge r-s}$，并令 $B=\\sum_i b_i^2$。若 $q\\ge 2B+r+1$，则排除 $n$。否则对该余数考虑以下有限数据。\n\n- 选取整数 $-B\\le d_i\\le B$，使 $\\sum_i d_i=D+s$。选取 $0\\le k\\le B$ 个有编号的标记，编号为 $0,\\ldots,k-1$，分别分配到各部。记第 $i$ 部的标记数为 $p_i$。\n- 选取一个非空集合 $F$，其中每个元素为位于不同部的两个不同标记组成的无序对。要求 $\\sum_i d_i^2+2|F|<B$，且每个 $i$ 都满足 $q+d_i\\ge\\max(1,p_i)$。\n- 以有编号的标记和每个部的一个附加符号作为字母。第 $i$ 部的标记的权重等于 $d_i$ 加上 $F$ 中含该标记的对数。第 $i$ 部附加符号的权重为 $d_i$。\n\n对这组数据，一个长度为 $r+1$ 的字是禁字，当且仅当其中有编号的标记互不重复，相邻字母分属不同部且在 $F$ 中未配对，权重沿顺序单调不升，并且每一部 $i$ 的附加符号出现次数至多为 $q+d_i-p_i$。\n\n当且仅当至少有一组有限数据满足上述条件且没有禁字时，$n$ 为例外阶数。分类选出的阶数有最大值时，输出该最大值。分类未选出任何阶数时，输出为空。",
+      "title": "多部图度单调路径的例外阶数"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-134727-0156-CaroTuzaExceptionalOrders",
+  "review_scope": {
+    "boundary_cases": "包括三角阶数 n=D、余数零和最大余数、商为零。排除界使用含等号的 q≥2B+r+1，严格边数优势要求预算小于 B。小于 D 的自然数阶数在双向断言两侧同为假。选集为空输出 none。",
+    "correspondence": {
+      "conclusion": "对每个固定 r 完整判定所有例外阶数，有限集合非空时给出其最大值，否则输出空值。",
+      "correspondence": "最优部可以写成公共商加基准偏移。抵消公共商得到平方预算，缺边端点的具名表示与逐部剩余容量给出图与数据之间的往返构造。禁字对应恰有 r+1 个顶点的度单调路径。大商时两个等大部产生这样的路径，故有限筛选覆盖全部例外。",
+      "definitions": "互异正部完全图边数的最大值作为基准。候选图按 r 个非空独立部划分且缺至少一条跨部边。度单调用原图的弱序，路径长度按顶点数。有限表示使用整数偏移、缺边端点和附加符号。",
+      "hypotheses": "量化 r≥2 和 n≥(r+1) choose 2。要求图的边数严格超越基准且每条度单调简单路径至多含 r 个顶点。划分恰有 r 个非空独立部，图可以非连通，色数可以小于 r。",
+      "reviewer": "site-review-xlJJQTxjYYgo6ueOgw3tFAfN4dELU044afNCFtPKmkI",
+      "scope": "核对冻结 README 和 Target、登记正文、修正请求、固定论文及 Trureturing 实例。末分句的分类为本题范围。数学核对采用书面论证和静态 Lean 语义。",
+      "source_statement": "Caro 与 Tuza 的 arXiv:2612.16388v1 第 11 页第 6 节第 1 项末分句，求每个部数下能严格超越互异部基准的非完全多部图的最大或全部阶数。冻结 README 第 5–24 行给出定义和具体分类，第 28 行定位。https://arxiv.org/pdf/2612.16388v1#page=11"
+    },
+    "dependencies": "冻结 Target 导入 Mathlib。数学论证用商余除法、完全多部图边数与度数公式、平方和极小化、有限重标号、路径反向及有限自然数集的最大元。固定 Trureturing 声明提供实例，论文推论 10 提供最终相等的来源背景。",
+    "domains": "正整数部数 r≥2，整数阶数 n≥D，有限无向简单图。Lean 按自然数表示 r、n、商和余数，按整数表示偏移和权重。对固定 r 的余数、商、标记、缺边表及候选字都有有限范围。",
+    "nonvacuity": "二部情形例外集为空。八部 49 阶的删匹配图有 1024 边，基准为 1021，且最长的度单调简单路径至多有八个顶点，给出非空情形。",
+    "preparer": "site-publication-f7a849779eb528cc87728264ac6e22295cf79c63",
+    "reviewer": "site-review-xlJJQTxjYYgo6ueOgw3tFAfN4dELU044afNCFtPKmkI",
+    "source_sha256": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b",
+    "target_digest": "6a1c3f35ef55acb726c04b0cb5ecfb5368188bb43c26d8dfd39641d6300be423"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Yair Caro",
+      "Zsolt Tuza"
+    ],
+    "locator": "Section 6, item 1, p. 11, the request for the largest or all exceptional orders",
+    "path": "README.md",
+    "prior_credit": "Caro and Tuza prove eventual equality in Corollary 10. The fixed Trureturing Lean archive certifies that order 49 is exceptional for eight parts and refutes the two universal equality claims.",
+    "revision": "f7a849779eb528cc87728264ac6e22295cf79c63",
+    "sha256": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b"
+  },
+  "source_digest": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b",
+  "sources": {
+    "README.md": {
+      "sha256": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nprivate def ctPathBound {n : ℕ} (G : SimpleGraph (Fin n))\n    [DecidableRel G.Adj] (r : ℕ) : Prop :=\n  ∀ (u v : Fin n) (p : G.Walk u v), p.IsPath →\n    ((p.support.IsChain fun a b => G.degree a ≤ G.degree b) ∨\n      (p.support.IsChain fun a b => G.degree b ≤ G.degree a)) →\n    p.support.length ≤ r\n\nprivate def ctExceptional (r n : ℕ) : Prop :=\n  (r + 1).choose 2 ≤ n ∧\n    ∃ (G : SimpleGraph (Fin n)) (d : DecidableRel G.Adj) (part : Fin n → Fin r),\n      letI := d\n      Function.Surjective part ∧\n      (∀ ⦃u v⦄, G.Adj u v → part u ≠ part v) ∧\n      (∃ u v, part u ≠ part v ∧ ¬ G.Adj u v) ∧\n      ctPathBound G r ∧\n      ∀ a : List ℕ,\n        (a.length = r ∧ a.sum = n ∧ a.Pairwise (· < ·) ∧ ∀ x ∈ a, 1 ≤ x) →\n        n.choose 2 - (a.map fun x => x.choose 2).sum < G.edgeFinset.card\n\nprivate def ctBaseSize {r : ℕ} (s : ℕ) (i : Fin r) : ℕ :=\n  i.val + 1 + if r - s ≤ i.val then 1 else 0\n\nprivate def ctSquareBudget (r s : ℕ) : ℕ :=\n  ∑ i : Fin r, ctBaseSize s i ^ 2\n\nprivate def ctPrototypeFits {r k : ℕ} (q : ℕ) (offset : Fin r → ℤ)\n    (part : Fin k → Fin r) : Prop :=\n  ∀ i : Fin r, ((max 1 ((Finset.univ.filter fun v => part v = i).card)) : ℤ)\n    ≤ (q : ℤ) + offset i\n\nprivate def ctWordFits {r k : ℕ} (q : ℕ) (offset : Fin r → ℤ)\n    (part : Fin k → Fin r) (missing : Finset (Fin k × Fin k))\n    (word : Fin (r + 1) → Sum (Fin r) (Fin k)) : Prop :=\n  let color := Sum.elim (id : Fin r → Fin r) part\n  let penalty := fun letter : Sum (Fin r) (Fin k) =>\n    offset (color letter) + Sum.elim (fun _ => (0 : ℤ)) (fun v =>\n      ((missing.filter fun e => e.1 = v ∨ e.2 = v).card : ℤ)) letter\n  let available := fun a b : Sum (Fin r) (Fin k) =>\n    match a, b with\n    | Sum.inr u, Sum.inr v => (u, v) ∉ missing ∧ (v, u) ∉ missing\n    | _, _ => True\n  (∀ (j l : Fin (r + 1)) (v : Fin k),\n    word j = Sum.inr v → word l = Sum.inr v → j = l) ∧\n  (∀ j : Fin r,\n    let a := word j.castSucc\n    let b := word j.succ\n    color a ≠ color b ∧ available a b ∧ penalty b ≤ penalty a) ∧\n  ∀ i : Fin r,\n    (((Finset.univ.filter fun v => part v = i).card +\n      (Finset.univ.filter fun j => word j = Sum.inl i).card : ℕ) : ℤ)\n      ≤ (q : ℤ) + offset i\n\nprivate def ctAccepts (r s q : ℕ) : Prop :=\n  let B := ctSquareBudget r s\n  ∃ (k : Fin (B + 1)) (digits : Fin r → Fin (2 * B + 1))\n    (part : Fin k.val → Fin r) (missing : Finset (Fin k.val × Fin k.val)),\n    let offset := fun i => ((digits i).val : ℤ) - (B : ℤ)\n    (∑ i : Fin r, offset i) = (((r + 1).choose 2 + s : ℕ) : ℤ) ∧\n    missing.Nonempty ∧\n    (∀ e ∈ missing, e.1 < e.2 ∧ part e.1 ≠ part e.2) ∧\n    (∑ i : Fin r, (offset i).natAbs ^ 2) + 2 * missing.card < B ∧\n    ctPrototypeFits q offset part ∧\n    ∀ word : Fin (r + 1) → Sum (Fin r) (Fin k.val),\n      ¬ ctWordFits q offset part missing word\n\nprivate noncomputable def ctOrders (r : ℕ) : Finset ℕ := by\n  classical\n  exact (Finset.range r).biUnion fun s =>\n    (((Finset.range (2 * ctSquareBudget r s + r + 1)).filter\n      (fun q => ctAccepts r s q)).image fun q => (r + 1).choose 2 + r * q + s)\n\nprivate noncomputable def ctLargest (r : ℕ) : Option ℕ := by\n  classical\n  exact if (ctOrders r).Nonempty then some ((ctOrders r).sup id) else none\n\n/-- The finite arithmetic classification returns every exceptional order and its optional maximum. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 2 ≤ r →\n    (∀ n : ℕ, n ∈ ctOrders r ↔ ctExceptional r n) ∧\n    (match ctLargest r with\n     | none => ∀ n : ℕ, ¬ ctExceptional r n\n     | some m => IsGreatest {n : ℕ | ctExceptional r n} m)\n",
+    "state": "preparing",
+    "target_digest": "6a1c3f35ef55acb726c04b0cb5ecfb5368188bb43c26d8dfd39641d6300be423"
+  },
+  "target_id": "proposition"
+}
