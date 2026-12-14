@@ -9,5 +9,34 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261214-134727-0156-CaroTuzaExceptionalOrders",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "6a1c3f35ef55acb726c04b0cb5ecfb5368188bb43c26d8dfd39641d6300be423",
+      "source": {
+        "revision": "f7a849779eb528cc87728264ac6e22295cf79c63",
+        "path": "README.md",
+        "sha256": "b506b5310d9780d3c9a8f41b0f87e59141243b8ee840ed9972c6c36aa955376b",
+        "authors": [
+          "Yair Caro",
+          "Zsolt Tuza"
+        ],
+        "locator": "Section 6, item 1, p. 11, the request for the largest or all exceptional orders",
+        "prior_credit": "Caro and Tuza prove eventual equality in Corollary 10. The fixed Trureturing Lean archive certifies that order 49 is exceptional for eight parts and refutes the two universal equality claims."
+      },
+      "reading": {
+        "en": {
+          "statement": "Fix an integer $r\\ge 2$. For each integer $n\\ge\\binom{r+1}{2}$, let\n\n$$\nf(n,r+1)=\\max_{1\\le a_1<\\cdots<a_r,\\;\\sum_i a_i=n}\n  \\left(\\binom n2-\\sum_{i=1}^r\\binom{a_i}{2}\\right),\n$$\n\nwhere the part sizes are integers. A simple path in a finite undirected simple graph $G$ is degree-monotone if its vertex degrees in $G$, read in path order, are nondecreasing or nonincreasing. Call $n$ exceptional for $r$ if there is such a graph on $n$ vertices with a partition into $r$ nonempty independent parts, at least one missing edge between different parts, more than $f(n,r+1)$ edges, and at most $r$ vertices on every degree-monotone path.\n\nDetermine all exceptional orders for each $r$ and the greatest exceptional order whenever the set is nonempty. Establish the following finite arithmetic classification.\n\nWrite $D=\\binom{r+1}{2}$ and $n=D+rq+s$ with $q\\ge 0$ and $0\\le s<r$. For $i=0,\\ldots,r-1$, set $b_i=i+1+\\mathbf 1_{i\\ge r-s}$ and let $B=\\sum_i b_i^2$. If $q\\ge 2B+r+1$, the classification excludes $n$. Otherwise, consider the following finite data for this residue.\n\n- Choose integers $-B\\le d_i\\le B$ with $\\sum_i d_i=D+s$. Choose $0\\le k\\le B$ named labels, indexed by $0,\\ldots,k-1$, and assign each to a part $i$. Let $p_i$ count the labels assigned to part $i$.\n- Choose a nonempty set $F$ of unordered pairs of distinct named labels in different parts. Require $\\sum_i d_i^2+2|F|<B$ and $q+d_i\\ge\\max(1,p_i)$ for every $i$.\n- Use the named labels and one additional symbol for each part as a word alphabet. A named label in part $i$ has weight $d_i$ plus the number of pairs of $F$ containing it. The additional symbol for part $i$ has weight $d_i$.\n\nFor these data, a word of length $r+1$ is forbidden exactly when its named labels are pairwise distinct, consecutive letters belong to different parts and are never paired in $F$, the weights are nonincreasing, and for each part $i$ its additional symbol occurs at most $q+d_i-p_i$ times.\n\nThe order $n$ is exceptional if and only if at least one choice of the finite data meets the conditions and has no forbidden word. The greatest exceptional order is the maximum of the orders selected by the classification, with an empty output when it selects none.",
+          "title": "Exceptional orders for degree-monotone paths in multipartite graphs",
+          "value": "A written derivation gives an exact finite arithmetic criterion for all exceptional orders and the greatest one when it exists, for every fixed number of parts. The Lean target states this classification as a proposition."
+        },
+        "zh": {
+          "statement": "固定整数 $r\\ge 2$。对每个整数 $n\\ge\\binom{r+1}{2}$，定义\n\n$$\nf(n,r+1)=\\max_{1\\le a_1<\\cdots<a_r,\\;\\sum_i a_i=n}\n  \\left(\\binom n2-\\sum_{i=1}^r\\binom{a_i}{2}\\right),\n$$\n\n其中部大小均为整数。在有限无向简单图 $G$ 中，若一条简单路径上的顶点按路径顺序在 $G$ 中的度数单调不降或单调不升，则称它为度单调路径。如果存在一个 $n$ 顶点图，可以划分成 $r$ 个非空独立部且至少缺一条跨部边，边数严格大于 $f(n,r+1)$，并且每条度单调路径至多有 $r$ 个顶点，就称 $n$ 是 $r$ 的例外阶数。\n\n求每个 $r$ 的全部例外阶数，并在集合非空时求其最大值。证明以下有限算术分类。\n\n令 $D=\\binom{r+1}{2}$，写 $n=D+rq+s$，其中 $q\\ge 0$、$0\\le s<r$。对 $i=0,\\ldots,r-1$，令 $b_i=i+1+\\mathbf 1_{i\\ge r-s}$，并令 $B=\\sum_i b_i^2$。若 $q\\ge 2B+r+1$，则排除 $n$。否则对该余数考虑以下有限数据。\n\n- 选取整数 $-B\\le d_i\\le B$，使 $\\sum_i d_i=D+s$。选取 $0\\le k\\le B$ 个有编号的标记，编号为 $0,\\ldots,k-1$，分别分配到各部。记第 $i$ 部的标记数为 $p_i$。\n- 选取一个非空集合 $F$，其中每个元素为位于不同部的两个不同标记组成的无序对。要求 $\\sum_i d_i^2+2|F|<B$，且每个 $i$ 都满足 $q+d_i\\ge\\max(1,p_i)$。\n- 以有编号的标记和每个部的一个附加符号作为字母。第 $i$ 部的标记的权重等于 $d_i$ 加上 $F$ 中含该标记的对数。第 $i$ 部附加符号的权重为 $d_i$。\n\n对这组数据，一个长度为 $r+1$ 的字是禁字，当且仅当其中有编号的标记互不重复，相邻字母分属不同部且在 $F$ 中未配对，权重沿顺序单调不升，并且每一部 $i$ 的附加符号出现次数至多为 $q+d_i-p_i$。\n\n当且仅当至少有一组有限数据满足上述条件且没有禁字时，$n$ 为例外阶数。分类选出的阶数有最大值时，输出该最大值。分类未选出任何阶数时，输出为空。",
+          "title": "多部图度单调路径的例外阶数",
+          "value": "书面推导给出有限算术判据，确定每个固定部数的全部例外阶数，并在集合非空时给出最大值。Lean 目标以命题陈述这一分类。"
+        }
+      }
+    }
+  }
 }
